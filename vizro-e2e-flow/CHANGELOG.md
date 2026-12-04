@@ -1,4 +1,11 @@
 
+<a id='changelog-0.1.9'></a>
+# 0.1.9 — 2026-12-04
+
+## Changed
+
+- Release the Vizro 1.0.0 API updates first introduced in 0.1.8, which was never published as a GitHub release. Skills, examples, and evals now use `Table` (with a `dash_ag_grid` figure) in place of `AgGrid`, `Slider(range=True)` in place of `RangeSlider`, `set_controls` in place of `set_control`/`filter_interaction`, and `Grid` in place of `Layout`. ([#1877](https://github.com/mckinsey/vizro/pull/1877))
+
 <a id='changelog-0.1.8'></a>
 # 0.1.8 — 2026-10-06
 
