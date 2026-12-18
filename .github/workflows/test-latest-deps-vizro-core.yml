@@ -12,11 +12,6 @@ on:
   schedule:
     - cron: "0 6 * * 1" # run every Monday at 06:00 UTC, after the Sunday update-static-files job
   workflow_dispatch: # helps to run this job manually from GitHub Actions UI
-    inputs:
-      simulate_failure:
-        description: "Fail on purpose to test the issue and Slack notification"
-        type: boolean
-        default: false
 
 env:
   PYTHONUNBUFFERED: 1
@@ -60,10 +55,6 @@ jobs:
         with:
           name: freeze-unit-py${{ matrix.python-version }}
           path: vizro-core/freeze.txt
-
-      - name: Simulate failure
-        if: inputs.simulate_failure
-        run: exit 1
 
       - name: Run unit tests
         run: hatch run all.py${{ matrix.python-version }}:test-unit
