@@ -1,5 +1,8 @@
+import base64
+import io
 import sys
 
+import pandas as pd
 import pytest
 from asserts import assert_component_equal
 from dash import Output, dcc
@@ -7,6 +10,7 @@ from dash._callback_context import context_value
 from dash._utils import AttributeDict
 
 import vizro.models as vm
+import vizro.plotly.express as px
 from vizro import Vizro
 from vizro.actions import export_data
 from vizro.actions._actions_utils import CallbackTriggerDict
@@ -335,6 +339,28 @@ class TestExportDataFunction:
         }
 
         assert result == expected
+
+    @pytest.mark.usefixtures("vizro_app")
+    @pytest.mark.parametrize("ctx_export_data", [(["tz_chart"], None)], indirect=True)
+    def test_xlsx_timezone_aware_column(self, ctx_export_data):
+        # Excel has no timezones, so the local time is written.
+        pytest.importorskip("openpyxl")
+        df = pd.DataFrame({"when": pd.date_range("2026-01-01 09:00", periods=2, tz="Europe/Madrid"), "x": [1, 2]})
+        vm.Page(
+            title="Page",
+            components=[
+                vm.Graph(id="tz_chart", figure=px.scatter(df, x="when", y="x")),
+                vm.Button(actions=export_data(id="test_action", targets=["tz_chart"], file_format="xlsx")),
+            ],
+        )
+
+        result = model_manager["test_action"].function(_controls=None)
+
+        content = base64.b64decode(result["download_dataframe_tz_chart"]["content"])
+        expected = pd.DataFrame({"when": pd.date_range("2026-01-01 09:00", periods=2), "x": [1, 2]})
+        pd.testing.assert_frame_equal(pd.read_excel(io.BytesIO(content)), expected, check_dtype=False)
+        # The original data is unchanged.
+        assert str(df["when"].dt.tz) == "Europe/Madrid"
 
     @pytest.mark.usefixtures("managers_one_page_two_graphs_one_button")
     @pytest.mark.parametrize("ctx_export_data", [(["scatter_chart", "box_chart"], None)], indirect=True)

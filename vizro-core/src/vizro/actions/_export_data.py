@@ -82,6 +82,11 @@ class export_data(_AbstractAction):
             filtered_data = _apply_filter_controls(
                 data_frame=unfiltered_data, ctds_filter=ctds["filters"], target=target
             )
+            if self.file_format == "xlsx":
+                # Excel does not support timezones, so export the local time.
+                filtered_data = filtered_data.copy()
+                for column in filtered_data.select_dtypes("datetimetz"):
+                    filtered_data[column] = filtered_data[column].dt.tz_localize(None)
             writer = getattr(filtered_data, writers[self.file_format])
             outputs[f"download_dataframe_{target}"] = dcc.send_data_frame(
                 writer=writer, filename=f"{target}.{self.file_format}", index=False
