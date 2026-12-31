@@ -1,5 +1,6 @@
 import dash_ag_grid as dag
 import pandas as pd
+import pytest
 from asserts import assert_component_equal
 from pandas import Timestamp
 
@@ -52,6 +53,13 @@ class TestDashAgGrid:
             keys_to_strip={"className", "dashGridOptions"},
         )
         # skipping only dashGridOptions as this is mostly our defaults for data formats, and would crowd the tests
+
+    @pytest.mark.parametrize("column, expected", [("sepal.length", True), ("sepal_length", False), (0, False)])
+    def test_column_name_with_dot(self, column, expected):
+        # By default AG Grid reads "sepal.length" as the key "length" inside "sepal", which leaves the column empty.
+        grid = dash_ag_grid(data_frame=pd.DataFrame({column: [5.1, 4.9]}))()
+
+        assert grid.dashGridOptions["suppressFieldDotNotation"] is expected
 
     def test_custom_dash_ag_grid(self):
         @capture("ag_grid")

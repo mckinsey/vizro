@@ -87,6 +87,8 @@ def dash_ag_grid(data_frame: pd.DataFrame, **kwargs: Any) -> dag.AgGrid:
         },
         "dashGridOptions": {
             "dataTypeDefinitions": _DATA_TYPE_DEFINITIONS,
+            # AG Grid reads a dot in a field name as a path into nested data, which leaves the column empty.
+            "suppressFieldDotNotation": any("." in str(col) for col in data_frame.columns),
             "animateRows": False,
             "domLayout": "autoHeight",
             "pagination": True,
