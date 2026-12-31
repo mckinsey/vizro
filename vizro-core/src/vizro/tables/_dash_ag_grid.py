@@ -28,22 +28,24 @@ _DATA_TYPE_DEFINITIONS = {
     "dollar": {
         "baseDataType": "number",
         "extendsDataType": "number",
-        "valueFormatter": {"function": "d3.format('($,.2f')(params.value)"},
+        "valueFormatter": {"function": "params.value == null ? 'NaN' : d3.format('($,.2f')(params.value)"},
     },
     "euro": {
         "baseDataType": "number",
         "extendsDataType": "number",
-        "valueFormatter": {"function": f"{_FORMAT_CURRENCY_EU}.format('$,.2f')(params.value)"},
+        "valueFormatter": {
+            "function": f"params.value == null ? 'NaN' : {_FORMAT_CURRENCY_EU}.format('$,.2f')(params.value)"
+        },
     },
     "percent": {
         "baseDataType": "number",
         "extendsDataType": "number",
-        "valueFormatter": {"function": "d3.format(',.1%')(params.value)"},
+        "valueFormatter": {"function": "params.value == null ? 'NaN' : d3.format(',.1%')(params.value)"},
     },
     "numeric": {
         "baseDataType": "number",
         "extendsDataType": "number",
-        "valueFormatter": {"function": "d3.format(',.1f')(params.value)"},
+        "valueFormatter": {"function": "params.value == null ? 'NaN' : d3.format(',.1f')(params.value)"},
     },
 }
 
