@@ -1444,6 +1444,23 @@ class TestFilterCall:
 
         assert selector_build.options == {"As": ["JP"], "Eu": ["DE", "FR", "IT"]}
 
+    def test_filter_call_hierarchical_selector_preserves_selection_when_all_leaves_missing(self):
+        filter = vm.Filter(
+            column=["column_hierarchical_parent", "column_hierarchical_leaf"],
+            targets=["column_hierarchical_exists_1", "column_hierarchical_exists_2"],
+            selector=vm.Cascader(id="test_selector_id", full_path=True),
+        )
+        model_manager["test_page"].controls = [filter]
+        filter.pre_build()
+
+        missing_leaves = pd.DataFrame({"column_hierarchical_parent": ["Eu"], "column_hierarchical_leaf": [None]})
+        reload_data = {
+            "column_hierarchical_exists_1": missing_leaves,
+            "column_hierarchical_exists_2": missing_leaves,
+        }
+        selector_build = filter(target_to_data_frame=reload_data, current_value=[["Eu", "DE"]])["test_selector_id"]
+        assert selector_build.options == {"Eu": ["DE"]}
+
     def test_dynamic_filter_call_guard_component_is_true(self, target_to_data_frame):
         filter = vm.Filter(
             column="column_categorical",
@@ -2295,6 +2312,11 @@ class TestFilterHierarchicalColumn:
         df = pd.DataFrame({"a": [], "b": []})
         with pytest.raises(ValueError, match="empty path data"):
             _dataframe_path_to_cascader_options(df, ["a", "b"])
+
+    def test_dataframe_path_to_cascader_options_missing_leaves(self):
+        # A branch with only missing leaves has nothing to select, so it is not an option.
+        df = pd.DataFrame({"region": ["EU", "EU", "AS"], "city": ["DE", None, None]})
+        assert _dataframe_path_to_cascader_options(df, ["region", "city"]) == {"EU": ["DE"]}
 
     def test_dataframe_path_to_cascader_options_two_columns(self):
         df = pd.DataFrame({"region": ["EU", "EU", "AS"], "city": ["DE", "FR", "JP"]})
