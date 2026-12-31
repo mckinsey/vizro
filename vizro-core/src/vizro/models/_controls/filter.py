@@ -389,10 +389,11 @@ def _dataframe_path_to_cascader_options(df: pd.DataFrame, path_columns: list[str
 
     Callers must pass at least two column names (hierarchical filter path + leaf); see `Filter.column`.
     """
+    if df.empty:
+        raise ValueError("Cannot build cascader options from empty path data.")
+
     # A row without a leaf cannot be selected. Drop it here so that a branch is never left with an empty leaf list.
     sub = df[path_columns].dropna(subset=path_columns[-1]).drop_duplicates()
-    if sub.empty:
-        raise ValueError("Cannot build cascader options from empty path data.")
 
     branch_cols = path_columns[:-1]
     leaf_col = path_columns[-1]
