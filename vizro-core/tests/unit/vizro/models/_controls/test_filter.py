@@ -2296,6 +2296,11 @@ class TestFilterHierarchicalColumn:
         with pytest.raises(ValueError, match="empty path data"):
             _dataframe_path_to_cascader_options(df, ["a", "b"])
 
+    def test_dataframe_path_to_cascader_options_missing_leaves(self):
+        # A branch with only missing leaves has nothing to select, so it is not an option.
+        df = pd.DataFrame({"region": ["EU", "EU", "AS"], "city": ["DE", None, None]})
+        assert _dataframe_path_to_cascader_options(df, ["region", "city"]) == {"EU": ["DE"]}
+
     def test_dataframe_path_to_cascader_options_two_columns(self):
         df = pd.DataFrame({"region": ["EU", "EU", "AS"], "city": ["DE", "FR", "JP"]})
         assert _dataframe_path_to_cascader_options(df, ["region", "city"]) == {

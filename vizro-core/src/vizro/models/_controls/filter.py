@@ -389,7 +389,8 @@ def _dataframe_path_to_cascader_options(df: pd.DataFrame, path_columns: list[str
 
     Callers must pass at least two column names (hierarchical filter path + leaf); see `Filter.column`.
     """
-    sub = df[path_columns].drop_duplicates()
+    # A row without a leaf cannot be selected. Drop it here so that a branch is never left with an empty leaf list.
+    sub = df[path_columns].dropna(subset=path_columns[-1]).drop_duplicates()
     if sub.empty:
         raise ValueError("Cannot build cascader options from empty path data.")
 
@@ -397,7 +398,7 @@ def _dataframe_path_to_cascader_options(df: pd.DataFrame, path_columns: list[str
     leaf_col = path_columns[-1]
 
     def _sorted_unique_leaves(s: pd.Series) -> list[Any]:
-        return sorted(s.dropna().unique().tolist())
+        return sorted(s.unique().tolist())
 
     leaves_by_branch = sub.groupby(branch_cols, observed=True, sort=True)[leaf_col].apply(_sorted_unique_leaves)
 
