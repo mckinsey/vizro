@@ -1,5 +1,6 @@
 import dash_ag_grid as dag
 import pandas as pd
+import pytest
 from asserts import assert_component_equal
 from pandas import Timestamp
 
@@ -52,6 +53,14 @@ class TestDashAgGrid:
             keys_to_strip={"className", "dashGridOptions"},
         )
         # skipping only dashGridOptions as this is mostly our defaults for data formats, and would crowd the tests
+
+    @pytest.mark.parametrize("data_type", ["number", "dollar", "euro", "percent", "numeric"])
+    def test_missing_value_not_formatted_as_zero(self, data_type):
+        # d3.format turns null into 0, so null must be handled before it reaches d3.
+        grid = dash_ag_grid(data_frame=data)()
+        formatter = grid.dashGridOptions["dataTypeDefinitions"][data_type]["valueFormatter"]["function"]
+
+        assert formatter.startswith("params.value == null ? 'NaN' : ")
 
     def test_custom_dash_ag_grid(self):
         @capture("ag_grid")
